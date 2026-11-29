@@ -34,6 +34,7 @@ async function guestHealth(){
  const active=checks.find(Boolean);
  const RELAY=process.env.IPTV_RELAY_URL||'https://ibo-tv-relay.ibo-sinema.workers.dev/tv-guest';
  if(active&&now-relayOk.at>60000){relayOk.at=now;try{const r=await fetch(RELAY.replace(/\/tv-guest$/,'/ping'),{signal:AbortSignal.timeout(4000),cache:'no-store'});relayOk.ok=r.ok&&(await r.text())==='ok'}catch{relayOk.ok=false}}
+ if(!active){try{const r=await fetch(RELAY.replace(/\/tv-guest$/,'/shared/health'),{signal:AbortSignal.timeout(5000),cache:'no-store'});const j=r.ok?await r.json():null;if(j&&j.playing&&j.ready){healthCache.body={bridge:'online',configured:true,viewerUrl:RELAY,source:'relay'};return healthCache.body}}catch{}}
  healthCache.body={bridge:active?'online':'offline',configured:!!active,viewerUrl:active?(relayOk.ok?RELAY:active+'/tv-guest'):null};
  return healthCache.body;
 }
