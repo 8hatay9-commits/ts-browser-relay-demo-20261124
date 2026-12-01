@@ -497,6 +497,7 @@ body>main .card h3,body>main .card b{letter-spacing:-.01em}
 .plwrap{position:relative}
 #plHost iframe{pointer-events:none}
 #plShield{position:absolute;inset:0;z-index:2;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ctl .brand{margin-left:24px;flex:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -745,8 +746,9 @@ const PLAY_SVG='<svg class="f" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></
 function cov(mode,txt){const c=$('plCover');c.classList.toggle('off',mode==='off');c.classList.toggle('ask',mode==='ask');c.classList.toggle('err',mode==='err');if(txt!=null)$('plCovTxt').textContent=txt}
 function setV(r,v){r.value=v;r.style.setProperty('--v',(v/(+r.max||1)*100)+'%')}
 function tick(){if(!YP||!YP.getCurrentTime)return;const d=YP.getDuration()||0,t=YP.getCurrentTime()||0;$('cDur').textContent=fmt(d);if(!seeking){$('cCur').textContent=fmt(t);setV($('cSeek'),d?Math.round(t/d*1000):0)}}
+function noCC(p){if(!p)return;try{p.setOption&&p.setOption('captions','track',{})}catch{}try{p.unloadModule&&p.unloadModule('captions')}catch{}try{p.unloadModule&&p.unloadModule('cc')}catch{}}
 function plState(e){const st=e.data;$('cPlay').innerHTML=st===1?PAUSE_SVG:PLAY_SVG;
- if(st===1){ypStarted=true;clearTimeout(ypAsk);cov('off');qAvail()}
+ if(st===1){noCC(YP);ypStarted=true;clearTimeout(ypAsk);cov('off');qAvail()}
  if(st===2&&ypStarted){$('cvPlayTx').textContent='Devam et';$('cvPlay').onclick=()=>{if(YP&&YP.playVideo){YP.playVideo();cov('','')}};cov('ask','Duraklatıldı')}
  if(st===0){const n=neighbor(1);if(n&&!n.x){step(1)}else cov('ask','Film bitti. Tekrar izlemek için Oynat\u2019a bas.')}}
 function plErr(e){clearTimeout(ypAsk);const it=ypIt;const n=neighbor(1);cov('err','Bu içerik şu an açılamıyor.');if(n){$('cvPlayTx').textContent='Sonrakini izle';$('cvPlay').onclick=()=>step(1)}else{$('cvPlayTx').textContent='Kapat';$('cvPlay').onclick=()=>closeTop()}}
@@ -760,8 +762,8 @@ async function plLoad(it){ypIt=it;ypStarted=false;clearTimeout(ypAsk);
  if(YP&&YP.loadVideoById){YP.loadVideoById(it.id);return}
  $('plHost').replaceChildren(el('div','','' ));const host=$('plHost').firstChild;fitHost();
  YP=new YT.Player(host,{host:'https://www.youtube-nocookie.com',videoId:it.id,width:'100%',height:'100%',
-  playerVars:{autoplay:1,controls:0,rel:0,playsinline:1,iv_load_policy:3,disablekb:1,fs:0,modestbranding:1,cc_load_policy:0,origin:location.origin},
-  events:{onReady:e=>{try{e.target.setVolume(+$('cVol').value);e.target.playVideo()}catch{}},onStateChange:plState,onError:plErr}});
+  playerVars:{autoplay:1,controls:0,rel:0,playsinline:1,iv_load_policy:3,disablekb:1,fs:0,modestbranding:1,cc_load_policy:0,hl:'tr',origin:location.origin},
+  events:{onReady:e=>{noCC(e.target);try{e.target.setVolume(+$('cVol').value);e.target.playVideo()}catch{}},onApiChange:e=>noCC(e.target),onStateChange:plState,onError:plErr}});
  clearInterval(ypTimer);ypTimer=setInterval(tick,500)}
 function plStop(){clearTimeout(ypAsk);clearInterval(ypTimer);ypIt=null;try{YP&&YP.destroy&&YP.destroy()}catch{}YP=null;$('plHost').replaceChildren();cov('','');exitFs()}
 function toggle(){if(!YP||!YP.getPlayerState)return;YP.getPlayerState()===1?YP.pauseVideo():YP.playVideo()}
