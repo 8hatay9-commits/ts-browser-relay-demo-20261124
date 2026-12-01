@@ -286,6 +286,8 @@ body>main{margin-top:22px}body>main .sec{margin-bottom:34px}body>main .sec-h{mar
 .ctl .brand{font-family:var(--hf);font-weight:800;font-size:15px;letter-spacing:-.04em;margin:0 6px 0 16px;opacity:.9}.ctl .brand b{color:var(--ac)}
 .plwrap:fullscreen,.plwrap.fsx{max-width:none;width:100vw;height:100dvh;border-radius:0;box-shadow:none}
 .plwrap.fsx{position:fixed;inset:0;z-index:999}
+.plwrap:fullscreen .ctl,.plwrap.fsx .ctl{position:absolute;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0));border-top:0;transition:opacity .3s}
+.plwrap.idle .ctl{opacity:0;pointer-events:none}.plwrap.idle,.plwrap.idle #plShield{cursor:none}
 .plwrap:fullscreen .stage,.plwrap.fsx .stage{flex:1;aspect-ratio:auto}
 @media (max-width:860px){.plwrap{border-radius:12px;max-width:none}.ctl{gap:2px;padding:6px 8px}.ctl button{width:36px;height:36px}#cVol,.ctl .brand,#cBack,#cFwd{display:none}.ctl .tm{min-width:38px;font-size:12px}}
 
@@ -795,7 +797,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#qMenu'))$('qMenu').
 addEventListener('resize',fitHost);document.addEventListener('fullscreenchange',()=>setTimeout(fitHost,60));
 if(window.ResizeObserver)new ResizeObserver(fitHost).observe($('stage'));
 qUi();
-$('cPlay').onclick=toggle;$('plShield').onclick=toggle;$('cBack').onclick=()=>jump(-10);$('cFwd').onclick=()=>jump(10);
+$('cPlay').onclick=toggle;$('plShield').onclick=()=>{const w=$('plWrap');if(w.classList.contains('idle')){wake();return}toggle()};$('cBack').onclick=()=>jump(-10);$('cFwd').onclick=()=>jump(10);
 $('cSeek').oninput=e=>{seeking=true;const d=YP&&YP.getDuration?YP.getDuration():0;setV(e.target,e.target.value);$('cCur').textContent=fmt(d*e.target.value/1000)};
 $('cSeek').onchange=e=>{const d=YP&&YP.getDuration?YP.getDuration():0;if(d)YP.seekTo(d*e.target.value/1000,true);seeking=false};
 $('cVol').oninput=e=>{setV(e.target,e.target.value);if(YP&&YP.setVolume){YP.setVolume(+e.target.value);if(+e.target.value>0)YP.unMute();muteUi()}};
@@ -851,8 +853,10 @@ async function init(){
  all=[];Object.keys(COLS).forEach(c=>(D[c]||[]).forEach(it=>{if(okId(it.id))all.push({c,it,k:(name(c,it)+' '+COLS[c].title).toLocaleLowerCase('tr')})}));
  spy();tvCheck();presence();setInterval(()=>{if(!document.hidden)tvCheck()},60000);
 }
+(()=>{let t=0;const w=document.getElementById('plWrap');if(!w)return;const fs=()=>document.fullscreenElement===w||w.classList.contains('fsx');const pl=()=>{try{return YP&&YP.getPlayerState&&YP.getPlayerState()===1}catch(e){return false}};window.wake=()=>{w.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{if(fs()&&pl())w.classList.add('idle')},3000)};['pointermove','touchstart','keydown'].forEach(e=>w.addEventListener(e,()=>{if(!w.classList.contains('idle'))wake()},{passive:true}));w.querySelector('.ctl')&&w.querySelector('.ctl').addEventListener('click',wake);document.addEventListener('fullscreenchange',wake);setInterval(()=>{if(!pl()||!fs())w.classList.remove('idle')},1000);wake()})();
 init();
 })();
+
 </script>
 </body>
 </html>
